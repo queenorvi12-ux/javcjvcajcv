@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flip clock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio&display=swap">
+<style>
+:root{--tile:#FADCE5;--ink:#A9546F;--edge:#E6B7C4} /* change these to recolour the clock */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;--h:max(40px,min(37vw,64vh,260px))}
+.c{display:flex;align-items:center;gap:calc(var(--h)*.075);font:400 calc(var(--h)*.66)/var(--h) Georgia,Gelasio,serif;font-variant-numeric:oldstyle-nums;color:var(--ink)}
+.t{position:relative;width:calc(var(--h)*.86);height:var(--h);perspective:calc(var(--h)*4);text-align:center;border-radius:calc(var(--h)*.08);box-shadow:0 calc(var(--h)*.06) calc(var(--h)*.16) rgba(169,84,111,.24)}
+.h{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--tile);border:1px solid var(--edge)}
+.h span{position:absolute;left:0;right:0;height:var(--h);letter-spacing:-.01em}
+.a{top:0;border-bottom:0;background:linear-gradient(#FCE6EC,#F8D5DF);border-radius:calc(var(--h)*.08) calc(var(--h)*.08) 0 0;transform-origin:50% 100%}
+.a span{top:-1px}
+.b{bottom:0;border-top:0;border-radius:0 0 calc(var(--h)*.08) calc(var(--h)*.08);transform-origin:50% 0;background:linear-gradient(rgba(169,84,111,.2),transparent 42%),var(--tile)}
+.b span{bottom:-1px}
+.t:after{content:"";position:absolute;z-index:5;left:0;right:0;top:calc(50% - .5px);height:1px;background:rgba(169,84,111,.55)}
+.fa,.fb{z-index:3;visibility:hidden}
+.go .fa{visibility:visible;animation:fa .3s ease-in forwards}
+.go .fb{visibility:visible;transform:rotateX(90deg);animation:fb .3s ease-out .3s forwards}
+@keyframes fa{to{transform:rotateX(-90deg);filter:brightness(.85)}}
+@keyframes fb{from{transform:rotateX(90deg);filter:brightness(.9)}to{transform:none;filter:none}}
+.k{display:flex;flex-direction:column;gap:calc(var(--h)*.16)}
+.k i{width:calc(var(--h)*.08);height:calc(var(--h)*.08);border-radius:50%;background:var(--ink)}
+@media(prefers-reduced-motion:reduce){.go .fa,.go .fb{animation:none;visibility:hidden}}
+</style>
+</head>
+<body>
+<div class="c" id="c" role="img" aria-label="Clock"></div>
+<script>
+var use24 = false; // change to true for 24-hour time
+
+var c=document.getElementById('c');
+function tile(){
+  var t=document.createElement('div');t.className='t';
+  t.innerHTML='<div class="h a"><span></span></div><div class="h b"><span></span></div><div class="h a fa"><span></span></div><div class="h b fb"><span></span></div>';
+  c.appendChild(t);
+  var p=t.querySelectorAll('span'),timer,v=null;
+  return function(x){
+    if(x===v)return;
+    var old=v;v=x;clearTimeout(timer);t.classList.remove('go');
+    p[0].textContent=x;p[3].textContent=x;
+    if(old===null||document.hidden){p[1].textContent=x;return}
+    p[1].textContent=old;p[2].textContent=old;
+    void t.offsetWidth;t.classList.add('go');
+    timer=setTimeout(function(){p[1].textContent=x;t.classList.remove('go')},620);
+  };
+}
+var hour=tile(),k=document.createElement('div');k.className='k';k.innerHTML='<i></i><i></i>';c.appendChild(k);
+var minute=tile();
+function two(n){return(n<10?'0':'')+n}
+function draw(){
+  var n=new Date(),h=n.getHours(),x=use24?two(h):String(h%12||12),m=two(n.getMinutes());
+  hour(x);minute(m);
+  var l=x+':'+m+(use24?'':h<12?' AM':' PM');
+  if(c.getAttribute('aria-label')!==l)c.setAttribute('aria-label',l);
+}
+(function tick(){draw();setTimeout(tick,1005-Date.now()%1000)})();
+document.addEventListener('visibilitychange',draw);
+</script>
+</body>
+</html>
